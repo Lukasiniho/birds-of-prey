@@ -195,6 +195,9 @@ button.color-dot:not(:disabled) {
    die Leiste verschwindet darin. Darunter liegt das Panel auf dem Seitengrund,
    und die Fläche stünde als hellerer Balken darin. */
 @media (min-width: 981px) {
+  .info-panel {
+    --panel-padding: var(--space-20);
+  }
   .info-panel .info-tab-list {
     background: var(--atlas-info-surface);
   }
