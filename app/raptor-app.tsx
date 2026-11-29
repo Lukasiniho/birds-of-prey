@@ -1459,7 +1459,7 @@ export default function RaptorApp({
             >
               <TabsList
                 variant="line"
-                className={`${tabStyles.lineRail} info-tab-list z-3 mt-panel mx-panel mb-0 w-[calc(100%-2*var(--panel-padding))]`}
+                className={`${tabStyles.lineRail} info-tab-list z-3 mt-[calc(var(--panel-padding)-var(--space-12))] mx-panel mb-0 w-[calc(100%-2*var(--panel-padding))]`}
                 aria-label={t('Informationen')}
                 ref={infoBarRef}
               >
