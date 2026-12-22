@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import RaptorApp from './raptor-app';
+import TaxonomyApp from './taxonomy-app';
 import type { BirdSpecies } from '@/lib/birds';
 import { birdPageTitle, birdsBySlug, birdTaxonomyHref } from '@/lib/bird-routes';
 import { birdMetadata } from '@/lib/bird-metadata';
@@ -52,11 +53,14 @@ export function speciesRoute(view: View, locale: Locale) {
               locale,
             )}
           />
-          <RaptorApp
-            initialBirdId={bird.id}
-            initialFullscreen={view === 'steckbrief'}
-            initialTaxonomy={view === 'systematik'}
-          />
+          {view === 'systematik' ? (
+            <TaxonomyApp initialBirdId={bird.id} />
+          ) : (
+            <RaptorApp
+              initialBirdId={bird.id}
+              initialFullscreen={view === 'steckbrief'}
+            />
+          )}
         </>
       );
     },

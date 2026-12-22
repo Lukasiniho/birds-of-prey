@@ -17,6 +17,7 @@ import { closestWeightSlot } from '@/lib/quiz-drag';
 import { moveBird, weightOrder } from '@/lib/quiz-engine';
 import type { BirdMap, QuizDraft as Draft } from '@/lib/quiz-answer';
 import { BirdArt } from './bird-art';
+import { ghostLeft } from './ghost-left';
 import { QuizTaskHeading, QuizCardFooter } from './task-heading';
 import { formatWeight } from './format-measurement';
 
@@ -211,7 +212,7 @@ export function WeightQuestion({
           <li
             key={id}
             data-weight-card={id}
-            className="q-card q-weight-card data-[answered=false]:touch-none data-[answered=false]:cursor-grab data-[dragging=true]:cursor-grabbing select-none rounded-(--radius-card) bg-surface shadow-(--shadow-none) relative p-4 min-w-0"
+            className="q-card q-weight-card data-[answered=false]:touch-none data-[answered=false]:cursor-grab data-[dragging=true]:cursor-grabbing select-none rounded-(--radius-card) bg-surface shadow-(--shadow-none) relative flex flex-col p-4 min-w-0"
             data-answered={answered}
             data-dragging={drag?.id === id}
             data-correct={answered && correct[index] === id}
@@ -245,10 +246,10 @@ export function WeightQuestion({
             </div>
             <BirdArt
               bird={birds[id]}
-              className="q-card-bird to-tablet:h-[128px] to-small:h-[108px] w-full h-auto aspect-square max-h-[280px] object-contain p-0 pointer-events-none"
+              className="q-card-bird to-compact:mt-5 to-tablet:h-[128px] to-small:h-[108px] w-full h-auto aspect-square max-h-[280px] object-contain p-0 pointer-events-none"
               displayWidth={280}
             />
-            <div className="q-card-name min-h-[44px] text-center px-half">
+            <div className="q-card-name flex-1 min-h-[44px] text-center px-half">
               <SpeciesName
                 variant="quiz"
                 name={birds[id].name}
@@ -267,11 +268,11 @@ export function WeightQuestion({
                 )}
               </QuizCardFooter>
             ) : (
-              <QuizCardFooter className="q-card-moves">
+              <QuizCardFooter className="q-card-moves flex-nowrap gap-0 whitespace-nowrap">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-[30px]"
+                  className="relative size-[30px] after:absolute after:-inset-[7px]"
                   disabled={index === 0}
                   aria-label={t('{name} einen Platz nach vorne', {
                     name: birds[id].name,
@@ -280,11 +281,11 @@ export function WeightQuestion({
                 >
                   <ArrowLeft size={16} />
                 </Button>
-                <span>{t('Platz {place}', { place: index + 1 })}</span>
+                <span className="to-small:hidden">{t('Platz {place}', { place: index + 1 })}</span>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-[30px]"
+                  className="relative size-[30px] after:absolute after:-inset-[7px]"
                   disabled={index === 3}
                   aria-label={t('{name} einen Platz nach hinten', {
                     name: birds[id].name,
@@ -305,7 +306,7 @@ export function WeightQuestion({
         createPortal(
           <div
             className="q-drag-ghost rotate-[5deg] border-(length:--border-structure) text-foreground rounded-(--radius-card) bg-background shadow-(--shadow-floating) fixed z-1000 w-[170px] py-3 px-4 pointer-events-none text-center"
-            style={{ left: drag.x + 14, top: drag.y - 75 }}
+            style={{ left: ghostLeft(drag.x + 14, 170), top: drag.y - 75 }}
             aria-hidden="true"
           >
             <BirdArt

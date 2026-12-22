@@ -170,7 +170,7 @@ export function BirdAudioCredit({
   if (!recording) return null;
   return (
     <Popover>
-      <PopoverTrigger className="bird-audio-credit">
+      <PopoverTrigger className="bird-audio-credit relative after:content-[''] after:absolute after:-top-3 after:-bottom-1.5 after:-inset-x-2">
         {t('Quelle & Lizenz')}
       </PopoverTrigger>
       <PopoverContent side="top" className="bird-audio-attribution">

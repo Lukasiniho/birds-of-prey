@@ -336,7 +336,7 @@ export default function StyleguideView() {
                   {token} · {size}
                 </dt>
                 <dd
-                  className="m-0 min-w-0"
+                  className="m-0 min-w-0 hyphens-auto wrap-break-word"
                   style={{ fontSize: `var(${token})` }}
                 >
                   {note}

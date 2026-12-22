@@ -280,7 +280,8 @@
   }
 }
 .q-round-settings [data-slot='select-trigger'] {
-  width: 130px;
+  width: auto;
+  min-width: 130px;
   height: var(--control-height-touch);
 }
 /* On the results screen the count sits next to the restart button, so it

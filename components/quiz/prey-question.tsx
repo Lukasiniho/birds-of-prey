@@ -16,6 +16,7 @@ import {
 import { PreyArt } from '@/components/prey-art';
 import { preyCatalog } from '@/lib/diets';
 import type { QuizBird, QuizQuestion } from '@/lib/quiz-engine';
+import { ghostLeft } from './ghost-left';
 import './new-questions.css';
 
 export function PreyQuestion({
@@ -200,8 +201,9 @@ export function PreyQuestion({
         </div>
         <div
           ref={target}
-          className="q-card q-prey-target to-compact:grid to-compact:grid-cols-[1fr_120px] to-compact:gap-[10px] to-compact:p-panel to-phone:p-panel to-phone:grid-cols-[1fr_76px] rounded-(--radius-card) bg-surface min-w-0 flex flex-col items-center p-panel"
+          className="q-card q-prey-target to-compact:grid to-compact:grid-cols-[minmax(0,1fr)_120px] to-compact:gap-[10px] to-compact:p-panel to-phone:p-panel to-phone:grid-cols-[minmax(0,1fr)_76px] rounded-(--radius-card) bg-surface min-w-0 flex flex-col items-center p-panel"
           data-over={over}
+          data-filled={selected.length > 0}
           data-answered={answered}
           aria-label={t('Nahrung für {name}', { name: bird.name })}
         >
@@ -215,7 +217,7 @@ export function PreyQuestion({
             />
           </div>
           <ArtImage
-            className="q-prey-bird to-compact:col-start-2 to-compact:row-[1/3] to-compact:h-[98px] to-compact:m-0 w-full h-[190px] object-contain my-3 mx-0 pointer-events-none"
+            className="q-prey-bird to-compact:col-start-2 to-compact:row-[1/3] to-phone:in-data-[filled=true]:row-[1] to-phone:in-data-[filled=true]:h-[76px] to-compact:h-[98px] to-compact:m-0 w-full h-[190px] object-contain my-3 mx-0 pointer-events-none"
             src={bird.portrait}
             alt={bird.name}
             width={300}
@@ -223,7 +225,7 @@ export function PreyQuestion({
             displayWidth={190}
             draggable={false}
           />
-          <div className="q-prey-plate to-compact:justify-start flex flex-wrap items-center justify-center gap-2 min-h-[48px] mt-auto">
+          <div className="q-prey-plate to-phone:in-data-[filled=true]:col-span-2 to-compact:justify-start flex flex-wrap items-center justify-center gap-2 min-h-[48px] mt-auto">
             {selected.length ? (
               selected.map((id) => (
                 <RemovableChip
@@ -253,7 +255,7 @@ export function PreyQuestion({
         createPortal(
           <div
             className="q-prey-drag border-(length:--border-structure) text-foreground rounded-(--radius-card) bg-background shadow-(--shadow-floating) fixed z-1000 pointer-events-none w-[130px] p-3 text-center"
-            style={{ left: drag.x + 12, top: drag.y - 65 }}
+            style={{ left: ghostLeft(drag.x + 12, 130), top: drag.y - 65 }}
             aria-hidden="true"
           >
             <PreyArt preyKey={drag.id} variant="drag" />

@@ -44,7 +44,7 @@ export function QuizChoices({
             data-wrong={isWrong}
           >
             <span
-              className="q-option-letter rounded-(--radius-small) bg-stage text-(length:--type-caption) text-muted-foreground grid place-items-center size-[26px]"
+              className="q-option-letter shrink-0 rounded-(--radius-small) bg-stage text-(length:--type-caption) text-muted-foreground grid place-items-center size-[26px]"
               aria-hidden="true"
             >
               {String.fromCharCode(65 + index)}
@@ -58,14 +58,14 @@ export function QuizChoices({
                 pinned to the edge instead of shifting when it appears. */}
             {isCorrect && (
               <Check
-                className="q-option-correct ml-auto text-success"
+                className="q-option-correct shrink-0 ml-auto text-success"
                 size={18}
                 aria-label={t('Richtige Antwort')}
               />
             )}
             {isWrong && (
               <QuizIncorrectIcon
-                className="q-option-wrong ml-auto text-danger"
+                className="q-option-wrong shrink-0 ml-auto text-danger"
                 size={18}
                 aria-label={t('Falsche Antwort')}
               />

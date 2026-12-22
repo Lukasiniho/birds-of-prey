@@ -23,7 +23,7 @@ export function QuizQuestionHeader({
         </span>
         <QuizQuestionTitle
           className={cn(
-            'to-tablet:[&_br]:hidden',
+            'to-tablet:[&_br]:hidden to-tablet:text-balance',
             reserveLines && 'from-tablet:min-h-[2lh]',
           )}
         >

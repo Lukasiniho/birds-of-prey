@@ -57,6 +57,7 @@ export function SpeciesFacts({ speciesId }: { speciesId: string }) {
       value: t(facts.movement.value),
     },
   ];
+  // Labels wrap before values do: they carry nearly all of the shrinking.
   return (
     <dl
       className="species-facts font-(family-name:--font-stack-body) text-(length:--type-body) leading-(--leading-compact) grid gap-(--rail-caption-gap) m-0"
@@ -66,10 +67,10 @@ export function SpeciesFacts({ speciesId }: { speciesId: string }) {
         const Icon = factIcons[icon];
         return (
           <div
-            className="species-fact grid grid-cols-2 items-baseline gap-3"
+            className="species-fact flex items-start justify-between gap-2"
             key={label}
           >
-            <dt className="flex items-baseline gap-2 text-muted-foreground">
+            <dt className="flex shrink-[99999] items-baseline gap-2 text-muted-foreground">
               <Icon
                 className="size-4 flex-none self-start mt-half"
                 style={{ color: 'var(--main-color)' }}
@@ -103,8 +104,8 @@ export function SpeciesFacts({ speciesId }: { speciesId: string }) {
         );
       })}
       {falconry && (
-        <div className="species-fact grid grid-cols-2 items-baseline gap-3">
-          <dt className="flex items-baseline gap-2 text-muted-foreground">
+        <div className="species-fact flex items-start justify-between gap-2">
+          <dt className="flex shrink-[99999] items-baseline gap-2 text-muted-foreground">
             <HandFist
               className="size-4 flex-none self-start mt-half"
               style={{ color: 'var(--main-color)' }}

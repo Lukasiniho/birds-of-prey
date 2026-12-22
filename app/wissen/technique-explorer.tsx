@@ -61,9 +61,10 @@ export default function TechniqueExplorer({
           eyebrow={t('Strategie & Beute')}
           title={t('Wie Greifvögel jagen')}
           actions={<Crosshair size={24} aria-hidden="true" />}
+          wrapActions={false}
         />
         <fieldset
-          className="knowledge-grid grid grid-cols-5 to-tablet:grid-cols-3 gap-2"
+          className="knowledge-grid grid grid-cols-[repeat(auto-fill,minmax(min(160px,calc(50%-var(--space-4))),1fr))] gap-2"
           aria-label={t('Jagdtechnik wählen')}
         >
           {techniques.map((item) => (
@@ -87,7 +88,7 @@ export default function TechniqueExplorer({
                   displayWidth={72}
                 />
               </span>
-              <span className="knowledge-tile-name font-(--weight-medium) leading-(--leading-compact)">
+              <span className="knowledge-tile-name max-w-full hyphens-auto [hyphenate-limit-chars:15] break-words font-(--weight-medium) leading-(--leading-compact)">
                 {item.label}
               </span>
               <span className="knowledge-tile-count text-(length:--type-caption) text-muted-foreground">
@@ -127,7 +128,7 @@ export default function TechniqueExplorer({
             onHover={setHovered}
           />
         )}
-        <DetailCopy className="mt-3">
+        <DetailCopy className="to-tablet:hidden mt-3">
           {t(
             'Beim Überfahren einer Art leuchten links alle Techniken auf, die sie ebenfalls nutzt.',
           )}

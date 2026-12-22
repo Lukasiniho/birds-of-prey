@@ -32,6 +32,7 @@ export default function PreyExplorer({ prey }: { prey: PreyEntry[] }) {
           eyebrow={t('Beute & Jäger')}
           title={t('Wer jagt was?')}
           actions={<ForkKnife size={24} aria-hidden="true" />}
+          wrapActions={false}
         />
         <fieldset
           className="knowledge-grid grid grid-cols-[repeat(auto-fill,minmax(124px,1fr))] to-tablet:grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2"
@@ -90,7 +91,7 @@ export default function PreyExplorer({ prey }: { prey: PreyEntry[] }) {
             onHover={setHoveredHunter}
           />
         )}
-        <DetailCopy className="mt-3">
+        <DetailCopy className="to-tablet:hidden mt-3">
           {t(
             'Beim Überfahren eines Greifvogels leuchten links alle Beutetiere auf, die er ebenfalls jagt.',
           )}

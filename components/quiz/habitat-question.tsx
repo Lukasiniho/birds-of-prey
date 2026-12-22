@@ -11,6 +11,7 @@ import type { QuizHabitat, QuizQuestion } from '@/lib/quiz-engine';
 import type { BirdMap, QuizDraft as Draft } from '@/lib/quiz-answer';
 import { quizHabitatCorrections } from '@/lib/quiz-feedback';
 import { BirdArt } from './bird-art';
+import { ghostLeft } from './ghost-left';
 import { QuizTaskHeading } from './task-heading';
 
 export function HabitatQuestion({
@@ -240,15 +241,17 @@ export function HabitatQuestion({
                   draggable={false}
                 />
                 <div className="q-landscape-title inset-x-0 bottom-0 px-4 pt-0 pb-[10px] to-tablet:px-3 to-tablet:pb-[7px] to-tablet:text-(length:--type-lead) leading-(--leading-none) text-(--on-image) font-(family-name:--font-stack-display) text-(length:--type-card-title) font-(--weight-semibold) absolute z-1 flex items-center justify-between gap-2">
-                  <span>{habitat.label}</span>
+                  <span className="min-w-0 hyphens-auto wrap-anywhere">
+                    {habitat.label}
+                  </span>
                   <MapPin size={17} className="shrink-0" />
                 </div>
               </div>
-              <div className="q-habitat-residents p-3 flex-1 flex flex-col gap-2">
+              <div className="q-habitat-residents p-3 to-phone:p-2 flex-1 flex flex-col gap-2">
                 {residents.length ? (
                   residents.map((id) => (
                     <span
-                      className="flex items-center gap-(--space-8) min-h-[56px] py-(--space-8) px-(--space-12) font-(--weight-medium) leading-(--leading-compact) text-left"
+                      className="flex to-desktop:flex-wrap items-center gap-(--space-8) to-desktop:gap-y-1 min-h-[56px] py-(--space-8) px-(--space-12) to-phone:px-(--space-8) font-(--weight-medium) leading-(--leading-compact) text-left"
                       key={id}
                       data-correct={
                         answered
@@ -270,7 +273,7 @@ export function HabitatQuestion({
                       <SpeciesCommonName
                         variant="quiz"
                         as="span"
-                        className="q-resident-name wrap-anywhere min-w-0"
+                        className="q-resident-name wrap-anywhere min-w-0 to-desktop:order-last to-desktop:basis-full"
                       >
                         {birds[id].name}
                       </SpeciesCommonName>
@@ -307,7 +310,7 @@ export function HabitatQuestion({
         createPortal(
           <div
             className="q-drag-ghost border-(length:--border-structure) text-foreground rounded-(--radius-card) bg-background shadow-(--shadow-floating) fixed z-1000 w-[170px] py-3 px-4 pointer-events-none text-center"
-            style={{ left: drag.x + 14, top: drag.y - 75 }}
+            style={{ left: ghostLeft(drag.x + 14, 170), top: drag.y - 75 }}
             aria-hidden="true"
           >
             <BirdArt

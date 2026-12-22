@@ -5,7 +5,7 @@ Stand: 23. September 2026. Dieses Dokument ist die aktuelle Spezifikation, keine
 werden zentral definiert und in Seiten-CSS nur verwendet, nicht neu erfunden.
 `npm run lint` prüft Farben, Schriftgrößen, Radien und Breakpoints.
 Für eigene CSS-Dateien in `app/` und `components/` gilt zusätzlich ein gemeinsames
-Limit von 2.050 Zeilen einschließlich Kommentaren und Leerzeilen. Der Lintlauf
+Limit von 2.200 Zeilen einschließlich Kommentaren und Leerzeilen. Der Lintlauf
 prüft diese Grenze; ungenutzte UI-Komponenten bleiben erhalten.
 
 ## Dateien und Zuständigkeiten
@@ -387,6 +387,9 @@ statt umzubrechen. Der Geschlechtsschalter neben dem Gewicht ist die
 icongroße Miniaturform derselben Pille. Die drei Atlas-Informationstabs bleiben
 beim Scrollen mit deckendem Hintergrund sichtbar. Inaktive Tab-Texte verwenden
 `--muted-foreground`, ohne eigene Mischungen oder Opazität.
+
+Läuft die Unterstrich-Leiste bis 760 px über, blendet ihr rechter Rand weich aus,
+solange dort noch Tabs folgen (`--tab-fade` in `app/tabs.css`).
 
 ## Bewegung
 

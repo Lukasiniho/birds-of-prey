@@ -18,7 +18,7 @@ if (process.env.NETLIFY) {
   const entries = [];
   for (const [source, variants] of Object.entries(mapping)) {
     // Restrict all deletion to known raster files within the generated output.
-    if (!/^\/[\w/.-]+\.(png|jpe?g)$/i.test(source) ||
+    if (!/^\/[\w/.-]+\.(png|jpe?g|webp)$/i.test(source) ||
         source.split('/').includes('..')) {
       throw new Error(`Invalid image mapping: ${source}`);
     }

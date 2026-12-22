@@ -57,7 +57,7 @@ const locations: Record<string, [number, number]> = {
 const pinLocations: typeof locations = {
   amerika: [215, 166],
   'nordischer-raum': [415, 35],
-  'britische-inseln': [360, 145],
+  'britische-inseln': [360, 170],
   europa: [515, 185],
   arabien: [610, 300],
   persien: [770, 280],
@@ -134,11 +134,11 @@ export default function FalconryWorld({ birds }: { birds: KnowledgeBird[] }) {
                 <li key={item.id}>
                   <button
                     type="button"
-                    className="falconry-era grid grid-cols-[132px_var(--space-16)_minmax(0,1fr)] to-tablet:grid-cols-[88px_var(--space-16)_minmax(0,1fr)] items-start gap-x-3 w-full py-3 px-2 text-left"
+                    className="falconry-era grid grid-cols-[132px_var(--space-16)_minmax(0,1fr)] to-tablet:grid-cols-[88px_var(--space-16)_minmax(0,1fr)] items-start gap-x-3 to-tablet:gap-x-2 w-full py-3 px-2 text-left"
                     aria-pressed={era === item.id}
                     onClick={() => setEra(item.id)}
                   >
-                    <span className="falconry-era-date text-(length:--type-caption) text-muted-foreground leading-(--leading-normal) pt-half text-right">
+                    <span className="falconry-era-date text-balance text-(length:--type-caption) text-muted-foreground leading-(--leading-normal) pt-half text-right">
                       {item.era}
                     </span>
                     <FalconryTimelineMarker
@@ -230,7 +230,8 @@ export default function FalconryWorld({ birds }: { birds: KnowledgeBird[] }) {
                           displayWidth={46}
                         />
                       </span>
-                      <span className="falconry-pin-label transition-[color] duration-(--duration-quick) ease-(--ease-smooth-out) top-[calc(100%+var(--space-4))] -translate-x-1/2 bg-background rounded-(--radius-small) text-(length:--type-ui) text-muted-foreground pointer-events-none absolute left-[50%] py-half px-2 whitespace-nowrap">
+                      {/* Narrow maps have no room for names; the pills below carry them. */}
+                      <span className="falconry-pin-label to-compact:hidden transition-[color] duration-(--duration-quick) ease-(--ease-smooth-out) top-[calc(100%+var(--space-4))] -translate-x-1/2 bg-background rounded-(--radius-small) text-(length:--type-ui) text-muted-foreground pointer-events-none absolute left-[50%] py-half px-2 whitespace-nowrap">
                         {item.name}
                       </span>
                     </button>

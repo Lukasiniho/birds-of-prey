@@ -13,17 +13,22 @@ import {
   AppSelectContent as SelectContent,
 } from '@/components/app-select';
 import { cn } from '@/lib/utils';
-import {
-  TaxonomyFullscreen,
-  TaxonomyTrigger,
-} from '@/components/taxonomy-fullscreen';
-import { taxonomyPathForSearch, taxonomySearch } from '@/lib/taxonomy-routes';
+import type { TaxonomyFullscreenProps } from '@/components/taxonomy-fullscreen';
+import { TaxonomyTrigger } from '@/components/taxonomy-trigger';
 import {
   SpeciesCommonName,
   SpeciesScientificName,
 } from '@/components/species-name';
 import { SpeciesRowContent } from '@/components/species-row';
-import { useEffect, useRef, useState } from 'react';
+import {
+  lazy,
+  startTransition,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from 'react';
 import { useSlidingPill } from '@/lib/use-sliding-pill';
 import { SegmentedControl } from '@/components/segmented-control';
 import { ArtImage } from '@/components/art-image';
@@ -131,6 +136,9 @@ import {
   type Locale,
   type Translate,
 } from '@/lib/i18n';
+// Der ganze Artenbaum hängt daran, darum lädt der Atlas ihn erst beim Öffnen.
+// Direktaufrufe bringen ihn über app/taxonomy-app.tsx mit.
+const LazyTaxonomy = lazy(() => import('@/components/taxonomy-fullscreen'));
 /** Renders a stored [min, max] as display text; weights are always shown in grams. */
 export function formatMeasurement(
   [min, max]: MeasurementRange,
@@ -219,7 +227,7 @@ function SexSwitch({
   return (
     <button
       type="button"
-      className="sex-switch inline-flex items-center gap-[2px] p-[2px]"
+      className="sex-switch relative after:content-[''] after:absolute after:-inset-y-[11px] after:inset-x-0 inline-flex items-center gap-[2px] p-[2px]"
       role="switch"
       aria-checked={male}
       aria-label={male ? t('Männchen angezeigt') : t('Weibchen angezeigt')}
@@ -309,7 +317,7 @@ function Measurement({
     >
       <span
         className={cn(
-          'measurement-label inline-flex items-center justify-center gap-2 text-(length:--type-ui) text-muted-foreground',
+          'measurement-label inline-flex items-center justify-center gap-[min(var(--space-8),6cqi)] text-(length:--type-ui) text-muted-foreground',
           withAudio
             ? 'leading-[20px] m-0'
             : 'leading-(--leading-normal) mb-[7px] from-compact:mb-[5px]',
@@ -322,7 +330,12 @@ function Measurement({
         className={cn(
           'measurement-value font-(family-name:--font-stack-display) font-(--weight-medium) tracking-(--tracking-tight)',
           withAudio
-            ? 'm-0 flex items-baseline justify-center whitespace-nowrap text-(length:--type-metric-compact)'
+            ? cn(
+                'm-0 flex items-baseline justify-center whitespace-nowrap text-(length:--type-metric-compact)',
+                // Five-digit grams (Andenkondor) are the one figure too wide for a phone cell.
+                shown[1] >= 10000 &&
+                  'to-phone:text-[length:calc(var(--type-metric-compact)*0.9)]',
+              )
             : 'text-(length:--type-metric) whitespace-normal to-phone:mt-[3px]',
           'leading-(--leading-display)',
         )}
@@ -504,7 +517,7 @@ function BirdArt({
               alt={slots.active === slot ? layer.alt : ''}
               width={1536}
               height={1536}
-              sizes="(max-width: 980px) 100vw, 920px"
+              sizes="(max-width: 980px) 100vw, min(920px, calc(100vh - 300px))"
               priority
             />
             <WingOverlay
@@ -590,12 +603,12 @@ function HuntingArt({ bird }: { bird: BirdSpecies }) {
 function PreyGallery({ items }: { items: PreyExample[] }) {
   const { t } = useI18n();
   return (
-    <div className="prey-list grid grid-cols-3 gap-x-3 gap-y-(--rail-caption-gap) mt-(--rail-content-gap) mb-(--rail-section-gap)">
+    <div className="prey-list grid grid-cols-[repeat(auto-fill,minmax(max(84px,calc((100%-25px)/3)),1fr))] gap-x-3 gap-y-(--rail-caption-gap) mt-(--rail-content-gap) mb-(--rail-section-gap)">
       {items.map(({ key, note }) => {
         const prey = preyCatalog[key];
         return (
           <div
-            className="prey min-w-0 text-(length:--type-ui) text-muted-foreground leading-(--leading-normal) text-center"
+            className="prey min-w-0 hyphens-auto wrap-anywhere text-(length:--type-ui) text-muted-foreground leading-(--leading-normal) text-center"
             key={key}
           >
             <PreyArt preyKey={key} />
@@ -614,11 +627,12 @@ function PreyGallery({ items }: { items: PreyExample[] }) {
 export default function RaptorApp({
   initialBirdId = 'rotschwanzbussard',
   initialFullscreen = false,
-  initialTaxonomy = false,
+  taxonomyView: TaxonomyView,
 }: {
   initialBirdId?: string;
   initialFullscreen?: boolean;
-  initialTaxonomy?: boolean;
+  /** Set when the page opens on the taxonomy, so its content is in the HTML. */
+  taxonomyView?: ComponentType<TaxonomyFullscreenProps>;
 }) {
   const { locale, t } = useI18n();
   const [selected, setSelected] = useState(initialBirdId);
@@ -631,11 +645,9 @@ export default function RaptorApp({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [infoTab, setInfoTab] = useState<BirdInfoTab>('profil');
   const [measuring, setMeasuring] = useState(false);
-  const [taxonomyBranch, setTaxonomyBranch] = useState(() =>
-    taxonomyPathForSearch('', initialBirdId),
-  );
+  const [taxonomyQuery, setTaxonomyQuery] = useState('');
   const [path, setPath] = useState(
-    initialTaxonomy
+    TaxonomyView
       ? localePath(birdTaxonomyHref(speciesById[initialBirdId]), locale)
       : initialFullscreen
         ? localePath(birdFullscreenHref(speciesById[initialBirdId]), locale)
@@ -672,7 +684,7 @@ export default function RaptorApp({
         speciesById[legacyId ?? ''] ??
         speciesById[initialBirdId];
       setSelected(current.id);
-      setTaxonomyBranch(taxonomyPathForSearch(url.search, current.id));
+      setTaxonomyQuery(url.search);
       if (!isBirdFullscreenPath(url.pathname))
         setInfoTab(birdInfoTabForSearch(url.search));
       // The legacy ?art= links get rewritten to their species path. The home
@@ -695,9 +707,12 @@ export default function RaptorApp({
         setPath(localePath(pathname, locale));
       } else setPath(window.location.pathname);
     }
-    syncFromUrl();
-    window.addEventListener('popstate', syncFromUrl);
-    return () => window.removeEventListener('popstate', syncFromUrl);
+    // Als Transition, damit die Ansicht stehen bleibt, bis die Systematik
+    // geladen ist, statt kurz leer zu sein.
+    const sync = () => startTransition(syncFromUrl);
+    sync();
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
   }, [initialBirdId, locale]);
   useEffect(() => {
     // Before the first sync the server-rendered title and canonical still fit.
@@ -796,17 +811,15 @@ export default function RaptorApp({
   }
   function openTaxonomy() {
     const href = localePath(birdTaxonomyHref(bird), locale);
-    setTaxonomyBranch(taxonomyPathForSearch('', bird.id));
     window.history.pushState(window.history.state, '', href);
-    setPath(href);
+    startTransition(() => {
+      setTaxonomyQuery('');
+      setPath(href);
+    });
   }
-  function selectTaxonomyBranch(branch: string[]) {
-    setTaxonomyBranch(branch);
-    const href = localePath(
-      birdTaxonomyHref(bird) +
-        taxonomySearch(currentUrl().search, branch, bird.id),
-      locale,
-    );
+  function selectTaxonomyBranch(search: string) {
+    setTaxonomyQuery(search);
+    const href = localePath(birdTaxonomyHref(bird) + search, locale);
     if (window.location.pathname + window.location.search !== href)
       window.history.pushState(window.history.state, '', href);
   }
@@ -1268,11 +1281,12 @@ export default function RaptorApp({
     </>
   );
   if (taxonomyOpen) {
-    return (
-      <TaxonomyFullscreen
+    const View = TaxonomyView ?? LazyTaxonomy;
+    const view = (
+      <View
         selected={selected}
-        path={taxonomyBranch}
-        onPathChange={selectTaxonomyBranch}
+        search={taxonomyQuery}
+        onSearchChange={selectTaxonomyBranch}
         onSelect={(id) => select(id, false)}
         atlasHref={
           localePath(birdHref(bird), locale) + birdInfoSearch('', infoTab)
@@ -1280,6 +1294,8 @@ export default function RaptorApp({
         onClose={() => select(bird.id, false)}
       />
     );
+    // React would move a boundary this large into a hidden block of the export.
+    return TaxonomyView ? view : <Suspense>{view}</Suspense>;
   }
   if (fullscreen) {
     return (
@@ -1384,7 +1400,7 @@ export default function RaptorApp({
               </Sheet>
             </SpecimenHeader>
             <div className="plumage-stage flex flex-col flex-1 min-h-0 gap-0">
-              <div className="specimen-controls gap-x-[30px] gap-y-[10px] mt-8 mx-5 from-compact:relative from-compact:z-2 from-compact:mt-6 to-phone:mt-4 flex items-center justify-center flex-wrap">
+              <div className="specimen-controls gap-x-[30px] gap-y-[10px] mt-8 mx-5 to-phone:mx-2 from-compact:relative from-compact:z-2 from-compact:mt-6 to-phone:mt-4 flex items-center justify-center flex-wrap">
                 <div className="control-group flex items-center justify-center flex-wrap max-w-full gap-[10px] m-0 p-0 border-0">
                   <span
                     className="control-label font-(family-name:--font-stack-body) font-(--weight-medium) text-(length:--type-caption) leading-(--leading-none) tracking-(--tracking-caps) text-(--muted-foreground-stage) uppercase"
@@ -1428,7 +1444,7 @@ export default function RaptorApp({
               <div className="plumage-panel outline-none from-compact:overflow-visible flex flex-1 min-h-0 items-center justify-center overflow-hidden">
                 <div className="image-stage size-full from-compact:overflow-visible to-phone:min-h-[350px] relative flex-1 overflow-hidden flex items-center justify-center min-h-0">
                   <CallRings />
-                  <div className="hero-art relative to-phone:w-[112%] from-compact:h-full from-compact:max-h-full from-compact:aspect-auto grid grid-cols-1 grid-rows-1 place-items-center shrink-0 pointer-events-none w-full aspect-square max-w-[950px]">
+                  <div className="hero-art relative to-phone:w-[calc(100%+30px)] from-compact:h-full from-compact:max-h-full from-compact:aspect-auto grid grid-cols-1 grid-rows-1 place-items-center shrink-0 pointer-events-none w-full from-compact:w-[calc(100%/1.06)] aspect-square max-w-[950px]">
                     <BirdArt
                       bird={bird}
                       plumage={plumage}
@@ -1459,7 +1475,7 @@ export default function RaptorApp({
             >
               <TabsList
                 variant="line"
-                className={`${tabStyles.lineRail} info-tab-list z-3 mt-[calc(var(--panel-padding)-var(--space-12))] mx-panel mb-0 w-[calc(100%-2*var(--panel-padding))]`}
+                className={`${tabStyles.lineRail} info-tab-list from-compact:[&:lang(de)]:gap-[clamp(var(--space-8),calc((100%-266px)/3),var(--space-24))] z-3 mt-[calc(var(--panel-padding)-var(--space-12))] mx-panel mb-0 w-[calc(100%-2*var(--panel-padding))]`}
                 aria-label={t('Informationen')}
                 ref={infoBarRef}
               >

@@ -55,7 +55,7 @@ export function RangeQuestion({
         </div>
         <div className="q-range-space content-center to-tablet:min-h-0 to-tablet:mt-3 flex-1 grid min-h-[280px] mt-4">
           {entry && data ? (
-            <div className="range-map-surface relative q-range-map">
+            <div className="range-map-surface relative q-range-map to-tablet:[&_.range-map-legend]:hidden">
               <MapDrawing
                 framed="card"
                 data={data}

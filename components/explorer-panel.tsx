@@ -43,13 +43,20 @@ export function ExplorerHeader({
   title,
   eyebrow,
   actions,
+  wrapActions = true,
 }: {
   title: ReactNode;
   eyebrow?: ReactNode;
   actions?: ReactNode;
+  /** Off for a lone icon, which always fits beside the title. */
+  wrapActions?: boolean;
 }) {
   return (
-    <SurfaceHeader eyebrow={eyebrow} actions={actions} wrapActions>
+    <SurfaceHeader
+      eyebrow={eyebrow}
+      actions={actions}
+      wrapActions={wrapActions}
+    >
       <DetailHeading>{title}</DetailHeading>
     </SurfaceHeader>
   );

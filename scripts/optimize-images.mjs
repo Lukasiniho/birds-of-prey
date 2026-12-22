@@ -40,7 +40,7 @@ async function imagesIn(directory) {
     const filename = path.join(directory, entry.name);
     if (filename === output || filename === icons) continue;
     if (entry.isDirectory()) result.push(...(await imagesIn(filename)));
-    else if (/\.(png|jpe?g)$/i.test(entry.name)) result.push(filename);
+    else if (/\.(png|jpe?g|webp)$/i.test(entry.name)) result.push(filename);
   }
   return result;
 }

@@ -107,7 +107,7 @@ export function SiteHeader({
 
   return (
     <header
-      className="topbar site-header grid grid-cols-[minmax(0,1fr)_auto_auto] grid-rows-[minmax(0,1fr)] items-center gap-x-2 gap-y-0 h-(--site-header-height) px-page py-0 border-b-(length:--border-structure) border-border bg-background to-tablet:gap-y-3 to-tablet:py-2"
+      className="topbar site-header grid grid-cols-[minmax(0,1fr)_auto_auto] grid-rows-[minmax(0,1fr)] items-center gap-x-2 to-phone:gap-x-1 gap-y-0 h-(--site-header-height) px-page py-0 border-b-(length:--border-structure) border-border bg-background to-tablet:gap-y-3 to-tablet:py-2"
       data-section={activeSection}
     >
       <div className="header-brand col-start-1 row-start-1 flex items-center gap-3 min-w-0 to-tablet:contents">
@@ -128,7 +128,10 @@ export function SiteHeader({
               displayWidth={48}
             />
           </span>
-          <span className="to-tablet:truncate">{SITE_NAMES[locale]}</span>
+          {/* The soft hyphen only breaks where even the smallest size is too wide. */}
+          <span className="to-phone:whitespace-normal">
+            {SITE_NAMES[locale].replace('kompass', '\u00ADkompass')}
+          </span>
         </a>
         {activeSection === 'birds' && onQueryChange && (
           <SearchField
@@ -140,13 +143,13 @@ export function SiteHeader({
         )}
       </div>
       <nav
-        className="site-navigation col-start-2 row-start-1 justify-self-end flex items-center gap-2 to-tablet:hidden"
+        className="site-navigation col-start-2 row-start-1 justify-self-end flex items-center gap-2 to-compact:gap-1 to-tablet:hidden"
         aria-label={t('Hauptnavigation')}
       >
         {sections.map((section) => (
           <a
             key={section.id}
-            className="inline-flex items-center justify-center h-(--header-control-height) px-3 py-0 rounded-(--radius-control) text-(length:--type-button) leading-(--leading-normal) font-(--weight-medium) whitespace-nowrap"
+            className="inline-flex items-center justify-center h-(--header-control-height) px-3 to-compact:px-2 py-0 rounded-(--radius-control) text-(length:--type-button) leading-(--leading-normal) font-(--weight-medium) whitespace-nowrap"
             href={localePath(section.href, locale)}
             aria-current={activeSection === section.id ? 'page' : undefined}
           >
@@ -191,7 +194,7 @@ export function SiteHeader({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className="header-actions col-start-3 row-start-1 flex items-center gap-2 justify-self-end to-tablet:col-start-2">
+      <div className="header-actions col-start-3 row-start-1 flex items-center gap-2 to-phone:gap-1 justify-self-end to-tablet:col-start-2">
         <TooltipHint content={otherLocale === 'en' ? 'English' : 'Deutsch'}>
           <a
             href={localePath('/', otherLocale)}

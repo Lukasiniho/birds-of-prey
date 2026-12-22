@@ -35,7 +35,7 @@ export function SearchField({
         ref={inputRef}
         type="text"
         role="searchbox"
-        className="w-full h-(--control-height) py-0 pl-[36px] pr-10 border-(length:--border-structure) rounded-(--radius-control) shadow-none text-foreground"
+        className="w-full h-(--control-height) py-0 pl-[36px] pr-10 placeholder-shown:pr-2 border-(length:--border-structure) rounded-(--radius-control) shadow-none text-foreground"
         aria-label={label}
         placeholder={placeholder}
         value={query}

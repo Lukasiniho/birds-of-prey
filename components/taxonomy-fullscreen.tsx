@@ -1,19 +1,16 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
-import { birds } from '@/lib/birds';
+import { useEffect, useMemo, useRef } from 'react';
 import { taxonomyRoot } from '@/lib/taxonomy';
 import { useI18n } from '@/components/i18n';
-import { localePath } from '@/lib/i18n';
-import { Info } from '@/components/icons';
-import { birdTaxonomyHref } from '@/lib/bird-routes';
+import { currentUrl } from '@/lib/i18n';
+import { taxonomyPathForSearch, taxonomySearch } from '@/lib/taxonomy-routes';
 import { TaxonomyTree } from '@/components/taxonomy-tree';
 import { TaxonomyMobileTree } from '@/components/taxonomy-mobile-tree';
 import { FullscreenPage } from '@/components/fullscreen-page';
 import { SurfaceHeader, SurfaceBody } from '@/components/surface';
 import { CloseLink } from '@/components/close-control';
 
-const byId = new Map(birds.map((bird) => [bird.id, bird]));
 function TaxonomyExplorer({
   selected,
   onSelect,
@@ -73,63 +70,30 @@ function TaxonomyExplorer({
   );
 }
 
-export function TaxonomyTrigger({
-  selected,
-  onOpen,
-  children,
-}: {
-  selected: string;
-  onOpen: () => void;
-  children: ReactNode;
-}) {
-  const { locale, t } = useI18n();
-  const bird = byId.get(selected)!;
-  return (
-    <a
-      id="taxonomy-trigger"
-      href={localePath(birdTaxonomyHref(bird), locale)}
-      className="relative z-1 inline-block max-w-full rounded-(--radius-control) hover:bg-hover"
-      aria-label={t('Systematik von {name} öffnen', { name: t(bird.name) })}
-      title={t('Systematik öffnen')}
-      onClick={(event) => {
-        if (
-          event.button !== 0 ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey
-        )
-          return;
-        event.preventDefault();
-        onOpen();
-      }}
-    >
-      <span className="t-stagger-line t-stagger-line--2 relative">
-        {children}
-        {/* Source Serif's visible letters sit below the line-box center.
-            The optical offset leaves the name's spacing and reveal intact. */}
-        <Info className="absolute left-full top-1/2 ml-2 mt-half size-5 -translate-y-1/2 text-primary" />
-      </span>
-    </a>
-  );
-}
-
-export function TaxonomyFullscreen({
-  selected,
-  onSelect,
-  path,
-  onPathChange,
-  atlasHref,
-  onClose,
-}: {
+export type TaxonomyFullscreenProps = {
   selected: string;
   onSelect: (id: string) => void;
-  path: string[];
-  onPathChange: (path: string[]) => void;
+  /** Query string that names the open branch. */
+  search: string;
+  onSearchChange: (search: string) => void;
   atlasHref: string;
   onClose: () => void;
-}) {
+};
+
+/** Loaded on demand from the atlas: it carries the whole taxonomy. */
+export default function TaxonomyFullscreen({
+  selected,
+  onSelect,
+  search,
+  onSearchChange,
+  atlasHref,
+  onClose,
+}: TaxonomyFullscreenProps) {
   const { t } = useI18n();
+  const path = useMemo(
+    () => taxonomyPathForSearch(search, selected),
+    [search, selected],
+  );
   const page = useRef<HTMLElement>(null);
   useEffect(() => {
     page.current?.focus();
@@ -178,7 +142,11 @@ export function TaxonomyFullscreen({
           selected={selected}
           onSelect={onSelect}
           path={path}
-          onPathChange={onPathChange}
+          onPathChange={(branch) =>
+            onSearchChange(
+              taxonomySearch(currentUrl().search, branch, selected),
+            )
+          }
         />
       </SurfaceBody>
     </FullscreenPage>

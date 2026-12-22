@@ -28,7 +28,7 @@ relative rem-Werte; die Browser-Schriftgröße bleibt frei wählbar.
 | Einleitung                              | `--type-lead`              | 18 px    |
 | Wissenschaftlicher Artname im Quiz      | `--type-scientific-quiz`   | 16–18 px |
 | Label-Titel                             | `--type-label-title`       | 20 px    |
-| Marke in der Kopfzeile                  | `--type-brand`             | 20 px    |
+| Marke in der Kopfzeile                  | `--type-brand`             | 14–20 px |
 | Karten- und Listentitel                 | `--type-card-title`        | 20–24 px |
 | Detailüberschrift rechts                | `--type-detail-heading`    | 20 px    |
 | Artname in Kopfzeilen                   | `--type-species-big`       | 24 px    |

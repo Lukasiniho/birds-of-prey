@@ -40,6 +40,10 @@
   --leading-relaxed: 1.7;
 }
 
+:root:lang(en) {
+  --brand-name-em: 5.6;
+}
+
 /* Font stacks. --font-body and --font-display already carry their fallbacks
  * (set in app/layout.tsx; the metric-matched faces live in app/fonts.css).
  * Declared on body, not :root: next/font sets --font-body and --font-display on <body>, and a
@@ -108,7 +112,14 @@ body {
   --type-section-title: clamp(var(--text-4xl), 1.75rem + 1vw, var(--text-5xl));
   --type-page-title: clamp(var(--text-2xl), 1rem + 2vw, var(--text-4xl));
   --type-hero: clamp(var(--text-4xl), 1.5rem + 2vw, var(--text-6xl));
-  --type-brand: var(--text-xl);
+  /* Phones: the name takes the width the header buttons leave (248 px with
+   * portrait and gaps), divided by its own width in em. */
+  --brand-name-em: 9;
+  --type-brand: clamp(
+    var(--text-sm),
+    calc((100vw - 248px) / var(--brand-name-em)),
+    var(--text-xl)
+  );
   --type-metric: var(--text-4xl);
   /* Measurement cells are size containers, so the figure is sized from the
      cell it sits in and every cell of a bar comes out the same. The divisor is

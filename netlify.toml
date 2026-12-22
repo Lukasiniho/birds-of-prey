@@ -16,6 +16,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Dateinamen tragen einen Inhaltshash (JS, CSS, Schriften).
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 [[headers]]
   for = "/maps/*"
   [headers.values]

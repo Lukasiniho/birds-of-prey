@@ -84,9 +84,13 @@ export function SexQuestion({
         <QuizChoices
           options={question.options}
           label={(option) =>
-            option === 'female-first'
+            // Narrow cards may only break between the two images.
+            (option === 'female-first'
               ? t('Bild 1: Weibchen · Bild 2: Männchen')
               : t('Bild 1: Männchen · Bild 2: Weibchen')
+            )
+              .replaceAll(' ', '\u00a0')
+              .replace('·\u00a0', '· ')
           }
           choice={choice}
           correct={question.correct}

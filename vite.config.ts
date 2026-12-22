@@ -1,7 +1,7 @@
 import { sites } from '@openai/sites-vite-plugin';
 import tailwindcss from '@tailwindcss/postcss';
 import vinext from 'vinext';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import hostingConfig from './.openai/hosting.json';
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
@@ -34,12 +34,56 @@ const localBindingConfig = {
     : [],
 };
 
+// Nur diese Felder der Aufnahme-Liste liest lib/bird-recordings.ts; Prüfsummen
+// und Schnittprotokoll bleiben im Repo, aber aus dem Browser-Bundle.
+const recordingFields = new Set([
+  'birdId',
+  'path',
+  'label',
+  'author',
+  'sourceUrl',
+  'license',
+  'licenseUrl',
+  'durationSeconds',
+  'description',
+  'changes',
+]);
+
+/** Entfernt Daten aus dem Bundle, die die Anwendung nie liest. */
+const trimUnusedData: Plugin = {
+  name: 'trim-unused-data',
+  enforce: 'pre',
+  transform(code, id) {
+    if (id.includes('/data/audio/sources.json'))
+      return JSON.stringify(JSON.parse(code), (key, value) =>
+        key === '' || /^\d+$/.test(key) || recordingFields.has(key)
+          ? value
+          : undefined,
+      );
+    // Phosphor legt alle sechs Strichstärken in jedes Icon; components/icons.tsx
+    // verwendet nur regular und duotone.
+    if (/@phosphor-icons\/react\/dist\/defs\/\w+\.es\.js/.test(id)) {
+      const trimmed = code.replace(
+        /  \[\n    "(?:bold|fill|light|thin)",\n[\s\S]*?\n  \],?\n/g,
+        '',
+      );
+      if (
+        !/"duotone"/.test(trimmed) ||
+        !/"regular"/.test(trimmed) ||
+        /"(?:bold|fill|light|thin)"/.test(trimmed)
+      )
+        this.error(`Unerwarteter Aufbau der Icon-Datei: ${id}`);
+      return { code: trimmed, map: null };
+    }
+  },
+};
+
 export default defineConfig(async ({ command }) => {
   // Netlify serves the exported HTML and assets without a Worker runtime.
   if (process.env.NETLIFY || command === 'serve') {
     return {
       css: { postcss: { plugins: [tailwindcss()] } },
-      plugins: [vinext()],
+      plugins: [trimUnusedData, vinext()],
       server: isCodexSeatbeltSandbox
         ? { watch: { useFsEvents: false, usePolling: true } }
         : undefined,
@@ -60,6 +104,7 @@ export default defineConfig(async ({ command }) => {
       ? { watch: { useFsEvents: false, usePolling: true } }
       : undefined,
     plugins: [
+      trimUnusedData,
       vinext(),
       sites(),
       cloudflare({

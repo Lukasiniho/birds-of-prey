@@ -14,6 +14,7 @@ export function BirdArt({
   portrait = false,
   alt = bird.name,
   displayWidth = 350,
+  sizes,
 }: {
   bird: QuizBird;
   className?: string;
@@ -22,6 +23,8 @@ export function BirdArt({
   alt?: string;
   /** Widest this bird is painted, in CSS pixels. Defaults to the flying stage. */
   displayWidth?: number;
+  /** For birds whose width tracks the viewport; wins over `displayWidth`. */
+  sizes?: string;
 }) {
   return (
     <ArtImage
@@ -31,6 +34,7 @@ export function BirdArt({
       width={1000}
       height={1000}
       displayWidth={displayWidth}
+      sizes={sizes}
       priority={priority}
       draggable={false}
     />

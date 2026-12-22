@@ -333,7 +333,7 @@ export default function QuizExperience({
                       bird={birds[id]}
                       portrait
                       alt=""
-                      displayWidth={120}
+                      sizes="(max-width: 760px) 56px, 102px"
                       priority
                     />
                   </span>

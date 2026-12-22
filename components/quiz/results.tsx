@@ -86,7 +86,7 @@ export function QuizResults({
             </div>
           </div>
         </div>
-        <div className="q-result-breakdown grid grid-cols-2 gap-x-6 gap-y-3 py-4 px-0 to-desktop:grid-cols-[repeat(2,1fr)] to-desktop:gap-6">
+        <div className="q-result-breakdown grid grid-cols-2 gap-x-6 gap-y-3 py-4 px-0 to-desktop:grid-cols-[repeat(2,1fr)] to-desktop:gap-6 to-phone:grid-cols-1 to-phone:gap-4">
           {modes.map(({ id, label, Icon }) => {
             const maxScore =
               questions.filter((q) => q.kind === id).length * 100;
@@ -101,7 +101,7 @@ export function QuizResults({
               >
                 <Icon size={21} className="text-(--main-color)" />
                 <span>{t(label)}</span>
-                <strong className="to-tablet:text-(length:--type-ui)">
+                <strong className="whitespace-nowrap to-tablet:text-(length:--type-ui)">
                   {score}
                   <small className="font-(--weight-regular) text-muted-foreground text-(length:--type-caption)">
                     {' '}
@@ -133,7 +133,7 @@ export function QuizResults({
           const mode = modes.find((mode) => mode.id === question.kind)!;
           return (
             <button
-              className="text-left py-3 px-4 flex items-center gap-4 border-(length:--border-structure) border-border rounded-(--radius-card) bg-surface"
+              className="text-left py-3 px-4 to-phone:px-3 flex items-center gap-4 to-phone:gap-2 border-(length:--border-structure) border-border rounded-(--radius-card) bg-surface"
               key={question.id}
               onClick={() => onReview(index)}
             >
